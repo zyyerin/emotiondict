@@ -26,7 +26,7 @@ export const Gallery = () => {
                 // 根据环境选择API地址
                 const apiUrl = process.env.NODE_ENV === 'production' 
                     ? '/api/emotions'  // 生产环境使用相对路径
-                    : 'http://localhost:5000/api/emotions';  // 开发环境使用完整URL
+                    : 'http://localhost:5002/api/emotions';  // 开发环境使用完整URL
                     
                 const response = await fetch(apiUrl);
                 

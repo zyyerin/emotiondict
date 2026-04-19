@@ -21,9 +21,9 @@ export const Generation = () => {
     const [currentStep, setCurrentStep] = useState(savedState.currentStep || 1);
     const [inputText, setInputText] = useState(savedState.inputText || '');
     const [aiResponses, setAiResponses] = useState(savedState.aiResponses || {
-        deepseek: '',
-        douBao: '',
-        zhipu: ''
+        zhipu1: '',
+        zhipu2: '',
+        zhipu3: ''
     });
     const [loading, setLoading] = useState(savedState.loading || false);
     const [characterCount, setCharacterCount] = useState(savedState.inputText?.length || 0);
@@ -62,7 +62,7 @@ export const Generation = () => {
                 console.log("轮询检查API状态:", currentResponses);
                 
                 // 检查是否所有API都有响应
-                if (currentResponses.deepseek && currentResponses.douBao && currentResponses.zhipu) {
+                if (currentResponses.zhipu1 && currentResponses.zhipu2 && currentResponses.zhipu3) {
                     console.log("检测到API响应已完成");
                     // 更新状态
                     setAiResponses(currentResponses);
@@ -95,7 +95,7 @@ export const Generation = () => {
     const handleNextStep = () => {
         if (currentStep < 4) {
             // 添加空值检查
-            if (!aiResponses.deepseek || !aiResponses.douBao || !aiResponses.zhipu) {
+            if (!aiResponses.zhipu1 || !aiResponses.zhipu2 || !aiResponses.zhipu3) {
                 alert('请等待API响应完成');
                 return;
             }
@@ -171,7 +171,7 @@ export const Generation = () => {
             // 发送数据到后端API
             const apiUrl = process.env.NODE_ENV === 'production' 
                     ? '/api/save-emotion'  // 生产环境使用相对路径
-                    : 'http://localhost:5000/api/save-emotion';  // 开发环境使用完整URL
+                    : 'http://localhost:5002/api/save-emotion';  // 开发环境使用完整URL
             const response = await fetch(apiUrl, {
                 method: 'POST',
                 headers: {
@@ -190,9 +190,9 @@ export const Generation = () => {
                 setInputText('');
                 setCharacterCount(0);
                 setAiResponses({
-                    deepseek: '',
-                    douBao: '',
-                    zhipu: ''
+                    zhipu1: '',
+                    zhipu2: '',
+                    zhipu3: ''
                 });
                 setSelectedResponse(null);
                 localStorage.removeItem('generationState');
@@ -209,134 +209,23 @@ export const Generation = () => {
         }
     };
 
-    // DeepSeek API调用
-    // API密钥安全处理方法
-    
-    // 修改API调用方法，通过后端代理
-    const callDeepSeekAPI = async (text) => {
-        try {
-            const apiUrl = process.env.NODE_ENV === 'production' 
-                    ? '/api/generate-emotion'  // 生产环境使用相对路径
-                    : 'http://localhost:5000/api/generate-emotion';  // 开发环境使用正确的API端点
-            const response = await fetch(apiUrl, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    provider: 'deepseek',
-                    text: text
-                })
-            });
-            
-            const data = await response.json();
-            console.log('DeepSeek API 返回结果:', data.result);
-            
-            // 获取当前localStorage中的状态
-            const currentState = JSON.parse(localStorage.getItem('generationState')) || {};
-            const currentResponses = currentState.aiResponses || {};
-            
-            // 清理API响应中的特殊字符
-            const cleanedResult = data.result ? data.result.replace(/[*#]/g, '') : '';
-            
-            // 更新localStorage中的aiResponses
-            localStorage.setItem('generationState', JSON.stringify({
-                ...currentState,
-                aiResponses: {
-                    ...currentResponses,
-                    deepseek: cleanedResult
-                }
-            }));
-            
-            return data.result;
-        } catch (error) {
-            console.error('DeepSeek API调用出错:', error);
-            return '处理请求时出错，请稍后再试';
-        }
-    };
-    
-    // 同样修改其他API调用方法
-    const callDouBaoAPI = async (text) => {
-        try {
-            const apiUrl = process.env.NODE_ENV === 'production' 
-                    ? '/api/generate-emotion'  // 生产环境使用相对路径
-                    : 'http://localhost:5000/api/generate-emotion';  // 开发环境使用正确的API端点
-            const response = await fetch(apiUrl, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    provider: 'doubao',
-                    text: text
-                })
-            });
-            
-            const data = await response.json();
-            console.log('豆包 API 返回结果:', data.result);
-            
-            // 获取当前localStorage中的状态
-            const currentState = JSON.parse(localStorage.getItem('generationState')) || {};
-            const currentResponses = currentState.aiResponses || {};
-            
-            // 清理API响应中的特殊字符
-            const cleanedResult = data.result ? data.result.replace(/[*#]/g, '') : '';
-            
-            // 更新localStorage中的aiResponses
-            localStorage.setItem('generationState', JSON.stringify({
-                ...currentState,
-                aiResponses: {
-                    ...currentResponses,
-                    douBao: cleanedResult
-                }
-            }));
-            
-            return data.result;
-        } catch (error) {
-            console.error('豆包API调用出错:', error);
-            return '处理请求时出错，请稍后再试';
-        }
-    };
-    
+    // 通过后端代理调用智谱 API
     const callZhipuAPI = async (text) => {
         try {
-            const apiUrl = process.env.NODE_ENV === 'production' 
-                    ? '/api/generate-emotion'  // 生产环境使用相对路径
-                    : 'http://localhost:5000/api/generate-emotion';  // 开发环境使用正确的API端点
+            const apiUrl = process.env.NODE_ENV === 'production'
+                ? '/api/generate-emotion'
+                : 'http://localhost:5002/api/generate-emotion';
             const response = await fetch(apiUrl, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    provider: 'zhipu',
-                    text: text
-                })
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text })
             });
-            
             const data = await response.json();
-            console.log('智谱 API 返回结果:', data.result);
-            
-            // 获取当前localStorage中的状态
-            const currentState = JSON.parse(localStorage.getItem('generationState')) || {};
-            const currentResponses = currentState.aiResponses || {};
-            
-            // 清理API响应中的特殊字符
-            const cleanedResult = data.result ? data.result.replace(/[*#]/g, '') : '';
-            
-            // 更新localStorage中的aiResponses
-            localStorage.setItem('generationState', JSON.stringify({
-                ...currentState,
-                aiResponses: {
-                    ...currentResponses,
-                    zhipu: cleanedResult
-                }
-            }));
-            
-            return data.result;
+            // 后端现在返回包含3个结果的数组
+            return Array.isArray(data.result) ? data.result : [];
         } catch (error) {
             console.error('智谱API调用出错:', error);
-            return '处理请求时出错，请稍后再试';
+            return [];
         }
     };
 
@@ -355,25 +244,14 @@ export const Generation = () => {
             const startTime = new Date();
             console.log(`分析开始时间: ${startTime.toLocaleString()}`);
             
-            // 并行调用三个API
-            const [deepseekResponse, douBaoResponse, zhipuResponse] = await Promise.all([
-                callDeepSeekAPI(inputText),
-                callDouBaoAPI(inputText),
-                callZhipuAPI(inputText)
-            ]);
+            // 一次调用获取3个独立结果
+            const results = await callZhipuAPI(inputText);
+            const fallbackStr = "情绪倾向: 1，1，1，1\n现有词汇和诗句: 暂无\n生成词汇：错误\n解释：网络或解析失败";
             
-            // 清理API响应中的特殊字符
-            const cleanResponse = (text) => {
-                if (!text) return '';
-                // 去除Markdown标记字符 * # 等
-                return text.replace(/[*#]/g, '');
-            };
-            
-            // 更新响应结果，并清理特殊字符
             const finalResponses = {
-                deepseek: cleanResponse(deepseekResponse),
-                douBao: cleanResponse(douBaoResponse),
-                zhipu: cleanResponse(zhipuResponse)
+                zhipu1: results[0] || fallbackStr,
+                zhipu2: results[1] || fallbackStr,
+                zhipu3: results[2] || fallbackStr
             };
             
             setAiResponses(finalResponses);
@@ -394,18 +272,19 @@ export const Generation = () => {
     };
 
     const extractEmotionWord = (response) => {
-        // 假设返回的结果中包含"情绪词汇："或类似的标记
         if (!response) return '';
         
-        // 尝试匹配"情绪词汇："后面的内容
-        const match = response.match(/生成词汇[：:]\s*([^、，,\n]+)/);
+        const match = response.match(/生成词汇[：:]\s*([^、，,\n"'*]+)/);
         if (match && match[1]) {
-            return match[1].trim();
+            return match[1].trim().replace(/['"]/g, '');
         }
         
-        const subStr = response.substring(18);
-        const dunhaoIndex = subStr.indexOf('、');
-        return response.substring(18, 18 + dunhaoIndex);
+        if (response.length > 20 && response.includes('现有词汇')) {
+             const subStr = response.substring(18);
+             const dunhaoIndex = subStr.indexOf('、') > -1 ? subStr.indexOf('、') : subStr.length;
+             return response.substring(18, 18 + dunhaoIndex).trim();
+        }
+        return '暂无';
     };
 
     // 提取解释内容的函数
@@ -438,17 +317,17 @@ export const Generation = () => {
     };
 
     const PreDB = (response) => {
-        const result_deepseek = PreDB_single(aiResponses.deepseek);
-        const result_doubao = PreDB_single(aiResponses.douBao);
-        const result_zhipu = PreDB_single(aiResponses.zhipu);
+        const result_zhipu1 = PreDB_single(aiResponses.zhipu1);
+        const result_zhipu2 = PreDB_single(aiResponses.zhipu2);
+        const result_zhipu3 = PreDB_single(aiResponses.zhipu3);
 
         // 解构赋值
-        const { emotionTendencies: arr1 } = result_deepseek;
-        const { emotionTendencies: arr2 } = result_doubao;
-        const { emotionTendencies: arr3 } = result_zhipu;
-        const { existingWords: arr4 } = result_deepseek;
-        const { existingWords: arr5 } = result_doubao;
-        const { existingWords: arr6 } = result_zhipu;
+        const { emotionTendencies: arr1 } = result_zhipu1;
+        const { emotionTendencies: arr2 } = result_zhipu2;
+        const { emotionTendencies: arr3 } = result_zhipu3;
+        const { existingWords: arr4 } = result_zhipu1;
+        const { existingWords: arr5 } = result_zhipu2;
+        const { existingWords: arr6 } = result_zhipu3;
 
         // 将三个数组组合成一个二维数组
         const allArrays = [arr1, arr2, arr3];
@@ -601,75 +480,32 @@ export const Generation = () => {
                     <div className="result-container">
                         <div className='scene'>"{inputText}"</div>
                         <div className="api-responses">
-                            <div 
-                                className={`api-response ${selectedResponse === 'deepseek' ? 'selected' : ''}`}
-                                onClick={() => handleSelectResponse('deepseek')}
-                            >
-                                <div className="response-content">
-                                    {extractEmotionWord(aiResponses.deepseek).split('').map((char, index) => (
-                                        <div key={index} className="character-grid">
-                                            <div className="pinyin">{getPinyin(char)}</div>
-                                            <span>{char}</span>
-                                            <div className="diagonal-1"></div>
-                                            <div className="diagonal-2"></div>
-                                        </div>
-                                    ))}
+                            {['zhipu1', 'zhipu2', 'zhipu3'].map((key) => (
+                                <div
+                                    key={key}
+                                    className={`api-response ${selectedResponse === key ? 'selected' : ''}`}
+                                    onClick={() => handleSelectResponse(key)}
+                                >
+                                    <div className="response-content">
+                                        {extractEmotionWord(aiResponses[key]).split('').map((char, index) => (
+                                            <div key={index} className="character-grid">
+                                                <div className="pinyin">{getPinyin(char)}</div>
+                                                <span>{char}</span>
+                                                <div className="diagonal-1"></div>
+                                                <div className="diagonal-2"></div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="explanation-text">
+                                        {extractExplain(aiResponses[key])}
+                                    </div>
+                                    <div className="circle-selector">
+                                        {selectedResponse === key ?
+                                            <FontAwesomeIcon icon={faCheck} style={{color: "#e84e50"}} /> :
+                                            '○'}
+                                    </div>
                                 </div>
-                                <div className="explanation-text">
-                                    {extractExplain(aiResponses.deepseek)}
-                                </div>
-                                <div className="circle-selector">
-                                    {selectedResponse === 'deepseek' ? 
-                                        <FontAwesomeIcon icon={faCheck} style={{color: "#e84e50"}} /> : 
-                                        '○'}
-                                </div>
-                            </div>
-                            <div 
-                                className={`api-response ${selectedResponse === 'douBao' ? 'selected' : ''}`}
-                                onClick={() => handleSelectResponse('douBao')}
-                            >
-                                <div className="response-content">
-                                    {extractEmotionWord(aiResponses.douBao).split('').map((char, index) => (
-                                        <div key={index} className="character-grid">
-                                            <div className="pinyin">{getPinyin(char)}</div>
-                                            <span>{char}</span>
-                                            <div className="diagonal-1"></div>
-                                            <div className="diagonal-2"></div>
-                                        </div>
-                                    ))}
-                                </div>
-                                <div className="explanation-text">
-                                    {extractExplain(aiResponses.douBao)}
-                                </div>
-                                <div className="circle-selector">
-                                    {selectedResponse === 'douBao' ? 
-                                        <FontAwesomeIcon icon={faCheck} style={{color: "#e84e50"}} /> : 
-                                        '○'}
-                                </div>
-                            </div>
-                            <div 
-                                className={`api-response ${selectedResponse === 'zhipu' ? 'selected' : ''}`}
-                                onClick={() => handleSelectResponse('zhipu')}
-                            >
-                                <div className="response-content">
-                                    {extractEmotionWord(aiResponses.zhipu).split('').map((char, index) => (
-                                        <div key={index} className="character-grid">
-                                            <div className="pinyin">{getPinyin(char)}</div>
-                                            <span>{char}</span>
-                                            <div className="diagonal-1"></div>
-                                            <div className="diagonal-2"></div>
-                                        </div>
-                                    ))}
-                                </div>
-                                <div className="explanation-text">
-                                    {extractExplain(aiResponses.zhipu)}
-                                </div>
-                                <div className="circle-selector">
-                                    {selectedResponse === 'zhipu' ? 
-                                        <FontAwesomeIcon icon={faCheck} style={{color: "#e84e50"}} /> : 
-                                        '○'}
-                                </div>
-                            </div>
+                            ))}
                         </div>
                         <div className="button-group">
                             <button 

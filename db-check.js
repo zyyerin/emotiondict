@@ -1,34 +1,10 @@
-const sqlite3 = require('sqlite3').verbose();
-const { open } = require('sqlite');
-const path = require('path');
-
-async function checkDatabase() {
-  try {
-    // 打开数据库连接
-    const db = await open({
-      filename: path.join(__dirname, 'emotion_dict.db'),
-      driver: sqlite3.Database
-    });
-    
-    // 检查表是否存在
-    const tables = await db.all("SELECT name FROM sqlite_master WHERE type='table'");
-    console.log('数据库中的表:', tables.map(t => t.name));
-    
-    // 检查情绪词汇表中的数据
-    if (tables.some(t => t.name === 'emotion_entries')) {
-      const count = await db.get('SELECT COUNT(*) as count FROM emotion_entries');
-      console.log(`情绪词汇表中有 ${count.count} 条记录`);
-      
-      if (count.count > 0) {
-        const records = await db.all('SELECT * FROM emotion_entries LIMIT 3');
-        console.log('前3条记录:', JSON.stringify(records, null, 2));
-      }
-    }
-    
-    await db.close();
-  } catch (error) {
-    console.error('检查数据库时出错:', error);
-  }
+// 仅供本地核对归档，不读取或打印场景原文。
+const { DatabaseSync } = require('node:sqlite');
+const path = require('node:path');
+const db = new DatabaseSync(path.join(__dirname, 'emotion_dict.db'), { readOnly: true });
+try {
+  const { count } = db.prepare('SELECT COUNT(*) AS count FROM emotion_entries').get();
+  console.log('原始数据库条数', count, '展示版条数', require('./src/entries.json').length);
+} finally {
+  db.close();
 }
-
-checkDatabase();

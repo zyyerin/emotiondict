@@ -4,11 +4,11 @@ import './SortControl.css';
 const SortControls = ({ sortBy, sortOrder, onSort }) => {
     // 排序选项描述
     const descriptions = {
-        granularity: '情感粒度表示情绪的细致性与特定性。值越高越清晰，越低越模糊。在可视化中，体现为字体的模糊程度。',
-        potency: '效价表示情绪的积极或消极属性。值大于3为积极，小于3为消极。在可视化中，体现为词条的边框颜色。',
-        intensity: '强度表示情绪的强烈程度。越高意味着情绪越强烈。在可视化中，体现为字体颜色的深浅。',
+        granularity: '情感粒度表示情绪的细致程度。粒度越高，字迹越清晰。',
+        valence: '红框表示偏积极的情绪，蓝框表示中性或偏消极的情绪。',
+        intensity: '情绪越强烈，字色越深。',
         complexity: '复杂度表示情绪的混合与复杂程度。越高越复杂。在可视化中，体现为字符的翻转效果。',
-        createdAt: '创作时间表示词汇被添加到词典的时间。排序则可以查看最新或最早的词条。'
+        createdAt: '点击词条，看看它背后的故事。再次点击排序项可切换顺序。'
     };
 
     return (
@@ -27,10 +27,10 @@ const SortControls = ({ sortBy, sortOrder, onSort }) => {
                     粒度 {sortBy === 'granularity' && (sortOrder === 'asc' ? '↑' : '↓')}
                 </button>
                 <button 
-                    className={`sort-button ${sortBy === 'potency' ? 'active' : ''}`}
-                    onClick={() => onSort('potency')}
+                    className={`sort-button ${sortBy === 'valence' ? 'active' : ''}`}
+                    onClick={() => onSort('valence')}
                 >
-                    效价 {sortBy === 'potency' && (sortOrder === 'asc' ? '↑' : '↓')}
+                    效价 {sortBy === 'valence' && (sortOrder === 'asc' ? '↑' : '↓')}
                 </button>
                 <button 
                     className={`sort-button ${sortBy === 'intensity' ? 'active' : ''}`}

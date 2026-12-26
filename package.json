@@ -3,40 +3,25 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
-    "@fortawesome/fontawesome-svg-core": "^6.7.2",
-    "@fortawesome/free-solid-svg-icons": "^6.7.2",
-    "@fortawesome/react-fontawesome": "^0.2.2",
-    "@testing-library/dom": "^10.4.0",
-    "@testing-library/jest-dom": "^6.6.3",
-    "@testing-library/react": "^16.3.0",
-    "@testing-library/user-event": "^13.5.0",
-    "cors": "^2.8.5",
-    "d3": "^7.9.0",
-    "d3-cloud": "^1.2.7",
     "dotenv": "^16.5.0",
     "express": "^5.1.0",
     "framer-motion": "^12.7.4",
-    "jquery": "^3.7.1",
-    "node-fetch": "^2.7.0",
-    "openai": "^4.97.0",
     "pinyin-pro": "^3.26.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.5.3",
     "react-scripts": "5.0.1",
-    "sqlite": "^5.1.1",
-    "sqlite3": "^5.1.7",
-    "web-vitals": "^2.1.4",
-    "wordcloud2": "^1.0.0"
+    "web-vitals": "^2.1.4"
   },
   "scripts": {
     "start": "node server.js",
     "start:client": "react-scripts start",
-    "build": "react-scripts build",
+    "build": "node scripts/build.cjs",
     "server": "node server.js",
-    "dev": "concurrently \"npm run server\" \"npm run start:client\"",
+    "dev": "react-scripts start",
     "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "eject": "react-scripts eject",
+    "test:api": "node --test scripts/api.test.mjs"
   },
   "eslintConfig": {
     "extends": [
@@ -57,7 +42,14 @@
     ]
   },
   "devDependencies": {
-    "concurrently": "^9.1.2",
-    "http-proxy-middleware": "^3.0.5"
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^13.5.0"
+  },
+  "jest": {
+    "moduleNameMapper": {
+      "^react-router-dom$": "react-router"
+    }
   }
 }

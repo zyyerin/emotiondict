@@ -1,70 +1,51 @@
-# Getting Started with Create React App
+# 未命名情绪词典 · 作品集体验版
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+首页和 `/gallery` 可以浏览全部 25 条原作。`/generation` 通过同一站点的云函数向智谱 GLM-5.3-Flash 请求三个新词。收藏存在当前浏览器，只有主动勾选时才会随收藏保存原文。清空网站数据、切换浏览器或更换域名后，原收藏无法在新环境中显示。
 
-## Available Scripts
+生成使用低推理强度，智谱 API [按量收费](https://docs.bigmodel.cn/cn/guide/start/pricing.md)，与 EdgeOne 免费额度分开计算。浏览和收藏不会调用模型。
 
-In the project directory, you can run:
+## 直接上传到 EdgeOne Makers
 
-### `npm start`
+1. 打开 [EdgeOne Makers 控制台](https://console.cloud.tencent.com/edgeone)，创建独立项目，选择「直接上传」和免费版。项目名可取 `emotiondict`，与现有作品集分开。
+2. 只上传本项目根目录里的 **emotiondict-edgeone.zip**，点击「开始部署」。压缩包根目录已有 `index.html`、静态资源、`cloud-functions/api/generate-emotion.js` 和 `edgeone.json`，无需设置构建命令或安装云端依赖。无需上传源代码、历史 `deploy/` 目录、SQLite 文件或 .env。
+3. 在该项目的「项目设置」中找到「环境变量」，添加 `ZHIPU_API_KEY`，值为智谱开放平台密钥，作用范围选择生产环境。若使用预览环境测试，也为预览环境单独配置。只填密钥本身，变量名不要加 `REACT_APP_` 前缀。
+4. 若在第一次上传后才配置密钥，在「构建部署」中新建部署，重新上传同一个 ZIP，让环境变量对新版本生效。缺少密钥时仍可浏览词典。修改密钥后同样需要重新部署。
+5. 打开实际部署地址，按下面的清单验证。确认能生成再分享网址。以后更新先在本地运行 `npm run build`，然后在该词典项目中新建部署，上传新 ZIP。
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+平台参考 [直接上传与函数目录](https://pages.edgeone.ai/zh/document/direct-upload)、[环境变量与部署环境](https://pages.edgeone.ai/zh/document/build-guide)、[Node.js 云函数](https://pages.edgeone.ai/zh/document/node-functions)。
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## 上线检查
 
-### `npm test`
+- 在首页检查「全部词条」和五个排序按钮。首次访问应看到 25 条。打开「糖煦」应有创作释义，打开「柔捏」应只显示原有内容。
+- 分别在 `/generation` 和 `/gallery` 刷新，确保没有 404。两个页面使用精确重写，`/api/` 留给云函数。
+- 使用虚构场景，例如「看着最后一班列车离开，既惆怅又轻松」。点击生成，预期出现三个可选择的新词。开发者工具的网络面板中，`POST /api/generate-emotion` 应返回 200 和三个 `choices`。
+- 选一个词，保持原文选项未选中，收藏并刷新。打开「我的词汇」，应显示新词、释义和分析，不显示输入。再勾选保存原文试一次，确认能看到场景并可删除收藏。
+- 在手机上打开正式网址检查流程。浏览器无痕窗口和桌面端收藏互相独立。
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## 本地开发和重新打包
 
-### `npm run build`
+建议使用 Node.js 22.13 以上版本，已在 macOS 的 Node.js 24 上验证。打包需要系统提供 `zip` 和 `unzip`。首次安装或依赖有变化时运行 `npm ci`。日常开发直接运行以下命令。
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```sh
+npm run dev
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+开发服务默认使用 3000 端口。开发环境从项目根目录的 `.env` 读取服务端变量 `ZHIPU_API_KEY`，请保留现有文件。修改密钥或函数代码后重启开发进程。浏览和前端测试无需密钥。
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+```sh
+npm run test:api
+npm test -- --watchAll=false --runInBand
+npm run build
+npm start
+```
 
-### `npm run eject`
+前两项为离线自动化测试。构建命令更新 `build/` 和根目录下的 `emotiondict-edgeone.zip`，验证压缩包并检查已知密钥和禁止上传的文件。最后一条命令在 [本地预览地址](http://127.0.0.1:5002) 提供生产页面与本地函数。直接双击 HTML 或使用普通静态文件服务无法执行云函数。
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## 数据与故障排查
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- 公开内容来自 `src/entries.json`，随前端构建打包。原始数据库只作归档，运行和构建不需要 SQLite。没有服务器端的收藏、公开投稿或查询用户输入的接口。
+- 生成请求会将场景发给智谱处理。应用不记录输入日志，生成失败时保留当前页面上的文本，刷新页面会丢弃未收藏的输入。
+- 生成接口最多接受 200 字。每个运行实例对单个 IP 每分钟最多接受 6 次生成请求，实例重启时计数重置。这是基础保护，无法提供跨实例统一限额。
+- 出现 503 时，检查生产环境变量、模型权限和最近一次部署。404 或返回 HTML 时，检查是否上传了完整 ZIP，是否有额外规则重写了 API 路由。
+- 遇到 429 或 504 时稍后重试。模型访问量过大时，函数最多自动重试一次，两次共用 24 秒预算。失败不会生成占位词条。可在控制台查看云函数请求状态和耗时，避免把原文和密钥写入日志。
+- 收藏不可用时，检查浏览器的网站数据权限、剩余空间和隐私模式。删除收藏只影响当前浏览器。

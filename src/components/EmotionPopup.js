@@ -1,89 +1,71 @@
-import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faTimes } from '@fortawesome/free-solid-svg-icons';
+import { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import Wordcloud from './Wordcloud';
 import './EmotionPopup.css';
+import granularity from '../assets/icons/granularity.svg';
+import potency from '../assets/icons/potency.svg';
+import intensity from '../assets/icons/intensity.svg';
+import complexity from '../assets/icons/complexity.svg';
 
-const EmotionPopup = ({ emotion, onClose }) => {
-    if (!emotion) return null;
-    
-    // 添加调试代码
-    console.log('弹窗数据:', emotion);
-    
-    // 处理拼音显示，将逗号替换为空格
-    const formattedPinyin = emotion.pinyin ? emotion.pinyin.replace(/,/g, ' ') : '';
-    
-    return (
-        <AnimatePresence>
-            <motion.div 
-                className="emotion-popup-overlay"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                onClick={onClose}
-            >
-                <motion.div 
-                    className="emotion-popup-content"
-                    onClick={(e) => e.stopPropagation()}
-                    initial={{ scale: 0.9, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    exit={{ scale: 0.9, opacity: 0 }}
-                    transition={{ duration: 0.3 }}
-                    style={{ borderColor: emotion.potency > 3 ? 'var(--primary-color)' : '#0000ff' }}
-                >
-                    <div className="popup-close-button" onClick={onClose}>
-                        <FontAwesomeIcon icon={faTimes} />
-                    </div>
-                    
-                    <div className="popup-container">
-                        <div className="popup-left">
-                            <div className="emotion-header">
-                                <div className="emotion-pinyin">{formattedPinyin}</div>
-                                <div className="emotion-name">{emotion.name}</div>
-                            </div>
-                            
-                            <div className="emotion-story">
-                                <p>{emotion.context}</p>
+export default function EmotionPopup({ emotion, onClose, onRemove }) {
+  const dialog = useRef(null);
+  const [confirm, setConfirm] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    const node = dialog.current;
+    node.showModal();
+    return () => node.close();
+  }, []);
 
-                                {/* 这个地方的context要换成具体的数据，我不清楚field在哪里 */}
-                                <h4>创作释义</h4>
-                                <p>{emotion.explain}</p> 
+  const metrics = [
+    ['粒度', granularity, emotion.granularity],
+    ['效价', potency, emotion.valence > 3 ? '积极' : emotion.valence === 3 ? '中性' : '消极'],
+    ['强度', intensity, emotion.intensity],
+    ['复杂度', complexity, emotion.complexity]
+  ];
 
-                                <h4>情绪维度</h4>
-                                <div className="emotion-analysis">
-                                    <div className="analysis-item">
-                                        <img className="analysis-icon" src={require('../assets/icons/granularity.svg').default} alt="granularity" />
-                                        <span className="analysis-label">粒度</span>
-                                        <span className="analysis-value">{emotion.granularity}</span>
-                                    </div>
-                                    <div className="analysis-item">
-                                        <img className="analysis-icon" src={require('../assets/icons/potency.svg').default} alt="potency" />
-                                        <span className="analysis-label">效价 </span>
-                                        <span className="analysis-value">{emotion.potency>3?'积极':'消极'}</span>
-                                    </div>
-                                    <div className="analysis-item">
-                                        <img className="analysis-icon" src={require('../assets/icons/intensity.svg').default} alt="intensity" />
-                                        <span className="analysis-label">强度</span>
-                                        <span className="analysis-value">{emotion.intensity}</span>
-                                    </div>
-                                    <div className="analysis-item">
-                                        <img className="analysis-icon" src={require('../assets/icons/complexity.svg').default} alt="complexity" />
-                                        <span className="analysis-label">复杂度</span>
-                                        <span className="analysis-value">{emotion.complexity}</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div className="popup-right">
-                            <Wordcloud words={emotion.wordcloud} potency={emotion.potency} />
-                        </div>
-                    </div>
-                </motion.div>
-            </motion.div>
-        </AnimatePresence>
-    );
-};
-
-export default EmotionPopup;
+  return (
+    <dialog ref={dialog} className="emotion-popup-content" aria-labelledby="word-title"
+      onCancel={onClose} onClick={event => { if (event.target === event.currentTarget) onClose(); }}
+      style={{ borderColor: emotion.valence > 3 ? 'var(--primary-color)' : '#0000ff' }}>
+      <button className="popup-close-button" aria-label="关闭" onClick={onClose}>×</button>
+      <motion.div className="popup-container" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+        <div className="popup-left">
+          <div className="emotion-header">
+            <div className="emotion-pinyin english">{emotion.pinyin.replace(/,/g, ' ')}</div>
+            <div className="emotion-name" id="word-title">{emotion.name}</div>
+          </div>
+          <div className="emotion-story">
+            {emotion.scene && <p className="story-scene">{emotion.scene}</p>}
+            {emotion.explain && <><h4>创作释义</h4><p>{emotion.explain}</p></>}
+            <h4>情绪维度</h4>
+            <div className="emotion-analysis">
+              {metrics.map(([label, icon, score]) => (
+                <div className="analysis-item" key={label}>
+                  <img className="analysis-icon" src={icon} alt="" />
+                  <span className="analysis-label">{label}</span>
+                  <span className="analysis-value">{score}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          {onRemove && (
+            <div className="remove-controls">
+              {confirm ? (
+                <>
+                  <p>确定从本机删除这个收藏吗？</p>
+                  <button onClick={() => setConfirm(false)}>取消</button>
+                  <button onClick={() => {
+                    try { onRemove(); } catch (err) { setError(err.message); }
+                  }}>确认删除</button>
+                </>
+              ) : <button onClick={() => setConfirm(true)}>删除收藏</button>}
+              {error && <p role="alert">{error}</p>}
+            </div>
+          )}
+        </div>
+        <div className="popup-right"><Wordcloud words={emotion.wordcloud} potency={emotion.valence} /></div>
+      </motion.div>
+    </dialog>
+  );
+}

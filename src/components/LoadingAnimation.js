@@ -1,148 +1,18 @@
-import React from 'react';
 import './LoadingAnimation.css';
 
-const LoadingAnimation = ({ isVisible }) => {
+export default function LoadingAnimation({ isVisible }) {
+  if (!isVisible) return null;
   return (
-    <div className={`loading-container ${isVisible ? 'visible' : ''}`}>
+    <div className="loading-container visible" aria-hidden="true">
       <div className="rain-animation">
-        {/* 硬编码9个雨滴以确保它们正确渲染 */}
-        <div className="rain">
-          <div className="drop"></div>
-          <div className="waves">
-            <div></div>
-            <div></div>
+        {Array.from({ length: 9 }, (_, i) => (
+          <div key={i} className="rain">
+            <div className="drop" />
+            <div className="waves"><div /><div /></div>
+            <div className="particles"><div /><div /><div /><div /></div>
           </div>
-          
-          <div className="particles">
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-          </div>
-        </div>
-        
-        <div className="rain">
-          <div className="drop"></div>
-          <div className="waves">
-            <div></div>
-            <div></div>
-          </div>
-          
-          <div className="particles">
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-          </div>
-        </div>
-        
-        <div className="rain">
-          <div className="drop"></div>
-          <div className="waves">
-            <div></div>
-            <div></div>
-          </div>
-          
-          <div className="particles">
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-          </div>
-        </div>
-        
-        <div className="rain">
-          <div className="drop"></div>
-          <div className="waves">
-            <div></div>
-            <div></div>
-          </div>
-          
-          <div className="particles">
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-          </div>
-        </div>
-        
-        <div className="rain">
-          <div className="drop"></div>
-          <div className="waves">
-            <div></div>
-            <div></div>
-          </div>
-          
-          <div className="particles">
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-          </div>
-        </div>
-        
-        <div className="rain">
-          <div className="drop"></div>
-          <div className="waves">
-            <div></div>
-            <div></div>
-          </div>
-          
-          <div className="particles">
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-          </div>
-        </div>
-        
-        <div className="rain">
-          <div className="drop"></div>
-          <div className="waves">
-            <div></div>
-            <div></div>
-          </div>
-          
-          <div className="particles">
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-          </div>
-        </div>
-        
-        <div className="rain">
-          <div className="drop"></div>
-          <div className="waves">
-            <div></div>
-            <div></div>
-          </div>
-          
-          <div className="particles">
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-          </div>
-        </div>
-        
-        <div className="rain">
-          <div className="drop"></div>
-          <div className="waves">
-            <div></div>
-            <div></div>
-          </div>
-          
-          <div className="particles">
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-          </div>
-        </div>
+        ))}
       </div>
     </div>
   );
-};
-
-export default LoadingAnimation; 
+}

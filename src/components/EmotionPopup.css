@@ -1,23 +1,11 @@
-/* 弹出层样式 */
-.emotion-popup-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: var(--background-overlay, rgba(0, 0, 0, 0.7));
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
-}
-
+body:has(.emotion-popup-content[open]) { overflow: hidden; }
+.emotion-popup-content::backdrop { background: var(--background-overlay); }
 .emotion-popup-content {
     background-color: var(--secondary-color, white);
     width: 90%;
     max-width: 1200px;
-    max-height: 90vh;
-    position: relative;
+    max-height: 90dvh;
+    padding: 0;
     overflow: hidden;
     border: 2px solid var(--primary-color, #0000ff);
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
@@ -34,6 +22,8 @@
     justify-content: center;
     background-color: rgba(255, 255, 255, 0.9);
     border-radius: 50%;
+    border: 0;
+    color: #333;
     cursor: pointer;
     z-index: 10;
     font-size: var(--font-sm, 1rem);
@@ -47,7 +37,8 @@
 .popup-container {
     display: flex;
     flex-direction: row;
-    height: 100%;
+    max-height: 89dvh;
+    overflow: auto;
     gap: var(--spacing-lg, 30px);
 }
 
@@ -55,14 +46,15 @@
     flex: 1;
     padding: var(--spacing-lg, 20px);
     max-width: 320px;
-    max-height: 90vh;
-    overflow-y: auto;
+    min-width: 0;
 }
 
 .popup-right {
     flex: 1;
+    min-width: 0;
+    padding: 48px 16px;
     display: flex;
-    align-items: center;
+    align-items: safe center;
     justify-content: center;
 }
 
@@ -103,7 +95,8 @@ h4 {
 }
 
 .emotion-story h4::before {
-    content: '🡕';
+    content: '↗';
+    font-family: system-ui, sans-serif;
     color: var(--primary-color);
     margin-right: var(--spacing-xs);
 }
@@ -178,7 +171,21 @@ h4 {
         padding: var(--spacing-md, 15px);
         max-width: none;
     }
-    .popup-right {
-        display: none;
-    }
-} 
+    .popup-right { padding: 0 10px 22px; }
+    .popup-container { display: block; }
+    .emotion-header, .emotion-name { margin-bottom: 10px; }
+    .emotion-story h4 { margin: 20px 0 8px; }
+}
+.story-scene { white-space: pre-wrap; overflow-wrap: anywhere; }
+.remove-controls { padding: 0 0 18px; }
+.remove-controls button {
+    border: none;
+    color: #555;
+    background: none;
+    font-size: 15px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    padding: 8px 18px 8px 0;
+    cursor: pointer;
+}
+.remove-controls button:last-of-type { color: #ae3929; }

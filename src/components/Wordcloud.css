@@ -1,12 +1,12 @@
 .wordcloud-container {
-  font-family: 'Noto Serif SC', serif;
+  font-family: 'songti';
 display: flex;
 flex-wrap: wrap;
 justify-content: center;
 align-items: center;
 width: 90%;
-height: 90%;
-max-height: 600px;
+overflow-wrap: anywhere;
+
 gap: 1em 2em;  /* 第一个值是行间距(row-gap)，第二个是列间距(column-gap) */
 align-content: center; /* 改为center使内容垂直居中 */
 min-height: 400px; /* 确保容器有足够的高度来展示居中效果 */
@@ -14,7 +14,8 @@ min-height: 400px; /* 确保容器有足够的高度来展示居中效果 */
 
 .wordcloud-word {
 line-height: 1.2;
-display: inline-flex;
+display: inline-block;
+max-width: 100%;
 align-items: center;
 padding: 0;  /* 移除padding */
 transition: all 0.3s ease;
@@ -57,7 +58,5 @@ color: #323232;
 }
 
 @media (max-width: 900px) {
-  .wordcloud-container {
-    display: none;
-  }
+  .wordcloud-container { min-height: 0; gap: .6em 1em; font-size: 11px; }
 }

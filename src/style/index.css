@@ -8,20 +8,26 @@
   font-weight: 400;
 }
 
+/* 优先显示 25 条初始词条的字形，其余汉字按需下载。 */
 @font-face {
   font-family: 'songti';
-  /* src: url('../assets/font/zihunfenghuayasong.ttf'); */
-  src: url('../assets/font/MaShanZheng-Regular.ttf');
+  src: url('../assets/font/MaShanZheng.woff2') format('woff2');
+  font-display: swap;
 }
-
 @font-face {
-    font-family: 'Cormorant Garamond';
-    src: url('../assets/font/CormorantGaramond-SemiBold.ttf');
+  font-family: 'songti';
+  src: url('../assets/font/MaShanZheng-entries.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+4E50, U+4FA7, U+5026, U+503E, U+58F3, U+5BB5, U+5BF0, U+5C2C, U+5C48, U+5F71, U+5F8A, U+5F99, U+5FCD, U+5FE1, U+6005, U+6078, U+60A6, U+60B2, U+60D8, U+6120, U+61AC, U+61BE, U+634F, U+65F6, U+6614, U+67D4, U+6B22, U+6B92, U+6E29, U+6E9F, U+6EE1, U+7166, U+7275, U+751F, U+7738, U+7750, U+776B, U+77AC, U+7CD6, U+8715, U+8C05, U+8C19, U+8DC3, U+8E0C, U+90C1, U+95F2, U+9ED8;
 }
-
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('../assets/font/CormorantGaramond-SemiBold.woff2') format('woff2');
+  font-display: swap;
+}
 @font-face {
   font-family: 'Kai';
-  src: url('../assets/font/STKAITI.TTF');
+  src: local('Kaiti SC'), local('STKaiti'), local('KaiTi');
 }
 
 @font-face {
@@ -63,8 +69,11 @@
   --container-max-width: 1440px;
   --border-radius: 8px;
   
-  font-family: 'Noto Serif CJK', serif;
+  font-family: 'Noto Serif CJK', 'Songti SC', 'SimSun', serif;
 }
+
+html { scrollbar-gutter: stable; }
+main { overflow-x: clip; }
 
 body {
   margin: 0;
@@ -82,45 +91,23 @@ code {
   font-family: 'Cormorant Garamond';
 }
 
-/* 按钮样式 */
-.btn-primary {
+button, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 4px; }
+[role=alert] { color: #ad3420; line-height: 1.6; }
+.btn-primary, .btn-secondary {
+  display: inline-block;
   text-decoration: none;
-  background-color: #000;
-  color: var(--secondary-color);
-  border: none;
-  padding: 18px 40px;
-  font-size: var(--font-xs);
+  background: #000;
+  color: white;
+  border: 1px solid #000;
+  padding: 16px 36px;
+  font-size: 16px;
   cursor: pointer;
   border-radius: 36px;
-  transition: background-color 0.3s;
+  transition: background-color .3s;
 }
-
-.btn-primary:hover {
-  background-color: var(--text-color);
-} 
-
-.btn-primary:disabled {
-    background-color: var(--text-light);
-    cursor: not-allowed;
-}
-
-.btn-secondary {
-  text-decoration: none;
-  background-color: #000;
-  color: var(--secondary-color);
-  border: none;
-  padding: 18px 40px;
-  font-size: var(--font-xs);
-  cursor: pointer;
-  border-radius: 36px;
-  transition: background-color 0.3s;
-}
-
-.btn-secondary:hover {
-  background-color: var(--text-color);
-} 
-
-.btn-secondary:disabled {
-    background-color: var(--text-light);
-    cursor: not-allowed;
-}
+.btn-secondary { background: white; color: #222; border-color: #aaa; }
+.btn-primary:hover { background: #333; }
+.btn-secondary:hover { border-color: #222; }
+.btn-primary:disabled { background: #707070; border-color: transparent; cursor: not-allowed; }
